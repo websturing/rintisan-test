@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@core/*": ["./src/core/*"],
+      "@product/*": ["./src/domains/product/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}
