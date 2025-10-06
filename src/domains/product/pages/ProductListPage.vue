@@ -8,9 +8,9 @@
         </div>
 
 
-        <n-card class="p-0 shadow-sm h-[calc(100vh-154px)] bg-gradient-to-b from-[#ffffff] to-[#f8f9fa]"
+        <n-card class="p-0 shadow-sm h-min-[calc(100vh-154px)] bg-gradient-to-b from-[#ffffff] to-[#f8f9fa]"
             footer-class="!p-0">
-            <div class="flex flex-col gap-5 min-h-full">
+            <div class="flex flex-col gap-5 h-full">
                 <!-- Filter data  -->
                 <div class="flex justify-between items-center">
                     <div v-if="checkedRowKeysRef.length > 0" class="p-3 flex gap-2 flex-inline items-center">
@@ -25,10 +25,11 @@
                     <SwitchFilter v-else :tabs="filterSwitchButton" v-model:active="selectedFilter" />
                     <FilterTable v-model:itemPageValue="itemperPage" v-model:searchValue="searchQuery" />
                 </div>
-
-                <!-- Table  -->
-                <TableProduct :columns="columns" :rows="rows" :rowKey="rowKey" :isLoading="isLoading"
-                    v-model:checkedRow="checkedRowKeysRef" />
+                <div>
+                    <!-- Table  -->
+                    <TableProduct :columns="columns" :rows="rows" :rowKey="rowKey" :isLoading="isLoading"
+                        v-model:checkedRow="checkedRowKeysRef" />
+                </div>
             </div>
 
             <template #footer>

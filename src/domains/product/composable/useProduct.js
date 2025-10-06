@@ -4,7 +4,7 @@ import { IosArrowDown } from "@vicons/ionicons4";
 import { NAvatar, NIcon, NSwitch, useMessage } from "naive-ui";
 import { storeToRefs } from "pinia";
 import { computed, h, ref } from "vue";
-
+import { useRouter } from "vue-router";
 export function useProduct() {
     const toast = useMessage()
     const productStore = useProductStore()
@@ -33,6 +33,7 @@ export function useProduct() {
             hasVariant: e.variant_item ?? [],
             hasAddon: e.add_on_link_count ?? 0,
             isActive: e.is_active ?? 1,
+            image: e.image ?? null,
         })) ?? []
     })
 
@@ -78,13 +79,20 @@ export function useProduct() {
         ]
     })
 
-    const renderAvatar = () => {
+    const renderAvatar = (row) => {
 
-        return h(NAvatar, {
-            size: 'large',
-        }, {
-            default: () => h(NIcon, { component: Image })
-        })
+       return h(NAvatar, {
+    size: 'large',
+}, {
+    default: () => {
+        // jika row.image ada, pakai image
+        if (row.image) {
+            return h('img', { src: "https://api.sandbox.kasheer.id/storage/"+ row.image, objectFit:"cover", class: 'w-full h-full rounded-full' });
+        }
+        // kalau nggak ada, pakai icon default
+        return h(NIcon, { component: Image });
+    }
+});
     }
     const columns = [
         {
@@ -94,13 +102,21 @@ export function useProduct() {
             title: 'Nama Barang',
             key: 'title',
             render(row) {
+                const router = useRouter()
                 return h('div', { class: 'flex items-center gap-3' }, [
-                    h(renderAvatar),
-
+                    h(renderAvatar(row)),
                     h('div', { class: 'flex gap-2' }, [
 
                         h('div', { class: 'flex flex-col' }, [
-                            h('span', { class: 'text-sm' }, row.title),
+                            h('span', {
+                                class: 'text-sm hover:text-blue-600 hover:underline cursor-pointer',
+                                onClick: () => {
+                                    router.push({
+                                        name: 'products-form', // sesuaikan dengan route Anda
+                                        query: { id: row.key }
+                                    })
+                                }
+                            }, row.title),
                             h('span', { class: 'text-gray-400 text-xs' }, '-')
                         ]),
 
@@ -131,11 +147,7 @@ export function useProduct() {
                     py-0.5 px-2 text-xs rounded-sm
                   `
                                 }, [
-                                    `${row.hasVariant.length} Add On`,
-                                    h(NIcon, {
-                                        component: IosArrowDown,
-                                        size: 12
-                                    })
+                                    `${row.hasAddon} Add On`,
                                 ])
                             ])
                             : null
@@ -168,7 +180,11 @@ export function useProduct() {
                     },
                     onUpdateValue: (value) => {
                         // handle ketika switch diubah
-                        console.log('Status changed:', value, row.id)
+                        //    checkedRowKeysRef.value.push(row.key)
+                        handleUpdateStatusBulk({
+                            array: [row.key],
+                            status: value ? 'ON' : 'OFF'
+                        })
                     }
                 })
             }
@@ -200,7 +216,7 @@ export function useProduct() {
 
     const handleUpdateStatusBulk = async ({ array, status, isToast = true }) => {
 
-        const formatedArray = checkedRowKeysRef.value
+        const formatedArray = array
             .map(id => id.toString())
             .join('|');
 

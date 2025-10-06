@@ -65,6 +65,26 @@ export const useProductStore = defineStore("product", {
         this.isLoading = false
       }
     },
+    async fetchProductById(payload) {
+      this.isLoading = true
+      try {
+        const results = await productApi.getProductById(payload)
+        return results
+      } catch (error) {
+        console.error("Update Fetch products failed:", error);
+        return {
+          meta: {
+            status: "failed",
+            message: "Failed Fetch items"
+          }
+        }
+
+      }
+      finally {
+        this.isLoading = false
+      }
+    },
+    
 
     async fetchProductAddon(payload) {
       this.isLoading = true
@@ -87,7 +107,100 @@ export const useProductStore = defineStore("product", {
       }
     },
 
+    async createProductList(barang,file) {
+      this.isLoading = true;
+      try {
+        const formData = new FormData();
+        formData.append("data_barang", barang);
+        if(file != null){
+        formData.append("gambar", file);
+    }
+        
+        const response = await productApi.createProductList(formData); // langsung kirim formData
+
+        return response.data;
+      } catch (error) {
+        console.error("Upload photo failed:", error);
+        return {
+          meta: {
+            status: "failed",
+            message: "Upload photo gagal",
+          },
+        };
+      } finally {
+        this.isLoading = false;
+      }
+    }, 
+    async updateProductList(barang,file) {
+      this.isLoading = true;
+      try {
+        const formData = new FormData();
+        formData.append("data_barang", barang);
+        if(file != null){
+        formData.append("gambar", file);
+    }
+        
+        const response = await productApi.updateProductList(formData); // langsung kirim formData
+
+        return response.data;
+      } catch (error) {
+        console.error("Upload photo failed:", error);
+        return {
+          meta: {
+            status: "failed",
+            message: "Upload photo gagal",
+          },
+        };
+      } finally {
+        this.isLoading = false;
+      }
+    }, 
+     async deleteProductList(productId) {
+      this.isLoading = true;
+      try {
+
+        
+        const response = await productApi.deleteProductList({
+          item : productId
+        });
+
+        return response.data;
+      } catch (error) {
+        console.error("Hapus Produk", error);
+        return {
+          meta: {
+            status: "failed",
+            message: "Hapus Product gagal",
+          },
+        };
+      } finally {
+        this.isLoading = false;
+      }
+    }, 
+
     
+
+    async uploadProductPhoto(file) {
+      this.isLoading = true;
+      try {
+        const formData = new FormData();
+        formData.append("gambar", file);
+
+        const response = await productApi.createProductList(formData); // langsung kirim formData
+
+        return response.data;
+      } catch (error) {
+        console.error("Upload photo failed:", error);
+        return {
+          meta: {
+            status: "failed",
+            message: "Upload photo gagal",
+          },
+        };
+      } finally {
+        this.isLoading = false;
+      }
+    }, 
 
     async updateStatusBulk(payload) {
       this.isLoading = true
@@ -123,12 +236,6 @@ export const useProductStore = defineStore("product", {
       }
     },
 
-    async deleteProduct(id) {
-      await productApi.remove(id)
-      // Perbaikan: gunakan this.data.data bukan this.items
-      if (this.data?.data) {
-        this.data.data = this.data.data.filter(p => p.id !== id)
-      }
-    }
+  
   }
 })
